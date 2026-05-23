@@ -1,0 +1,222 @@
+{% extends "admin_main.html" %}
+{% block body %}
+<div class="admin-card">
+    <div class="layui-form" style="margin-bottom: 15px;">
+        <div class="layui-inline">
+            <input type="text" id="keyword" placeholder="请输入用户名搜索" class="layui-input" style="width: 250px;">
+        </div>
+        <div class="layui-inline">
+            <button class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 搜索</button>
+        </div>
+        <div class="layui-inline">
+            <button class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 新增用户</button>
+        </div>
+        <div class="layui-inline">
+            <button class="layui-btn layui-btn-danger" id="btnBatchDelete"><i class="layui-icon layui-icon-delete"></i> 批量删除</button>
+        </div>
+    </div>
+
+    <table id="userTable" lay-filter="userTable"></table>
+
+    <script type="text/html" id="toolbar">
+        <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
+        <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="delete"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+    </script>
+
+    <script type="text/html" id="roleTpl">
+        {{# if(d.role === 'admin'){ }}
+            <span class="layui-badge layui-bg-blue">管理员</span>
+        {{# } else { }}
+            <span class="layui-badge layui-bg-green">普通用户</span>
+        {{# } }}
+    </script>
+
+    <script type="text/html" id="statusTpl">
+        {{# if(d.status === 1){ }}
+            <span class="layui-badge layui-bg-green">启用</span>
+        {{# } else { }}
+            <span class="layui-badge layui-bg-red">禁用</span>
+        {{# } }}
+    </script>
+</div>
+
+<!-- Add/Edit Dialog -->
+<script type="text/html" id="userFormTpl">
+    <form class="layui-form" id="userForm" style="padding: 20px;">
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户名</label>
+            <div class="layui-input-block">
+                <input type="text" name="username" id="formUsername" placeholder="请输入用户名" class="layui-input" required lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">密码</label>
+            <div class="layui-input-block">
+                <input type="password" name="password" id="formPassword" placeholder="请输入密码（编辑时留空不修改）" class="layui-input" autocomplete="new-password">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色</label>
+            <div class="layui-input-block">
+                <select name="role" id="formRole">
+                    <option value="user">普通用户</option>
+                    <option value="admin">管理员</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <select name="status" id="formStatus">
+                    <option value="1">启用</option>
+                    <option value="0">禁用</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button type="submit" class="layui-btn" lay-submit lay-filter="submitForm">保存</button>
+                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+        </div>
+    </form>
+</script>
+{% end %}
+
+{% block script %}
+<script>
+    layui.use(['table', 'form', 'layer', 'jquery'], function(){
+        var table = layui.table;
+        var form = layui.form;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+
+        table.render({
+            elem: '#userTable',
+            url: '/admin/user/api/list',
+            page: true,
+            limit: 20,
+            limits: [10, 20, 50, 100],
+            cols: [[
+                {type: 'checkbox', fixed: 'left'},
+                {field: 'id', title: 'ID', width: 80, sort: true, fixed: 'left'},
+                {field: 'username', title: '用户名', width: 180},
+                {field: 'role', title: '角色', width: 120, templet: '#roleTpl'},
+                {field: 'status', title: '状态', width: 100, templet: '#statusTpl'},
+                {field: 'created_at', title: '创建时间', width: 180},
+                {fixed: 'right', title: '操作', toolbar: '#toolbar', width: 160}
+            ]],
+            response: {
+                statusCode: 0
+            },
+            parseData: function(res){
+                return {
+                    "code": res.code,
+                    "msg": res.msg,
+                    "count": res.data.total,
+                    "data": res.data.list
+                };
+            }
+        });
+
+        $('#btnSearch').on('click', function(){
+            var keyword = $('#keyword').val();
+            table.reload('userTable', {
+                where: { keyword: keyword },
+                page: { curr: 1 }
+            });
+        });
+
+        $('#keyword').on('keypress', function(e){
+            if(e.which === 13){
+                $('#btnSearch').click();
+            }
+        });
+
+        $('#btnAdd').on('click', function(){
+            openUserForm(null, '新增用户');
+        });
+
+        table.on('tool(userTable)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'edit'){
+                openUserForm(data, '编辑用户');
+            } else if(obj.event === 'delete'){
+                deleteUser(data.id);
+            }
+        });
+
+        $('#btnBatchDelete').on('click', function(){
+            var checkStatus = table.checkStatus('userTable');
+            var ids = checkStatus.data.map(function(item){ return item.id; });
+            if(ids.length === 0){
+                layer.msg('请选择要删除的用户', {icon: 0});
+                return;
+            }
+            layer.confirm('确定要删除选中的 ' + ids.length + ' 个用户吗？', {icon: 2, title:'批量删除'}, function(index){
+                $.post('/admin/user/api/batch_delete', {ids: JSON.stringify(ids)}, function(res){
+                    if(res.code === 0){
+                        layer.msg('删除成功', {icon: 1});
+                        table.reload('userTable');
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                }, 'json');
+                layer.close(index);
+            });
+        });
+
+        function openUserForm(data, title){
+            var content = $('#userFormTpl').html();
+            layer.open({
+                type: 1,
+                title: title,
+                area: ['500px', '400px'],
+                content: content,
+                success: function(layero, index){
+                    form.render();
+                    if(data){
+                        $('#formUsername').val(data.username).prop('readonly', true);
+                        $('#formRole').val(data.role);
+                        $('#formStatus').val(data.status);
+                        form.render('select');
+                    } else {
+                        $('#formUsername').prop('readonly', false);
+                    }
+
+                    form.on('submit(submitForm)', function(formData){
+                        var field = formData.field;
+                        var url = data ? '/admin/user/api/update' : '/admin/user/api/add';
+                        field.user_id = data ? data.id : '';
+                        
+                        $.post(url, field, function(res){
+                            if(res.code === 0){
+                                layer.msg(res.msg, {icon: 1});
+                                table.reload('userTable');
+                                layer.close(index);
+                            } else {
+                                layer.msg(res.msg, {icon: 2});
+                            }
+                        }, 'json');
+                        return false;
+                    });
+                }
+            });
+        }
+
+        function deleteUser(id){
+            layer.confirm('确定要删除该用户吗？', {icon: 2, title:'删除确认'}, function(index){
+                $.post('/admin/user/api/delete', {id: id}, function(res){
+                    if(res.code === 0){
+                        layer.msg('删除成功', {icon: 1});
+                        table.reload('userTable');
+                    } else {
+                        layer.msg(res.msg, {icon: 2});
+                    }
+                }, 'json');
+                layer.close(index);
+            });
+        }
+    });
+</script>
+{% end %}

@@ -1,0 +1,45 @@
+{% extends "admin_main.html" %}
+{% block body %}
+<div class="welcome-banner">
+    <h2><i class="layui-icon layui-icon-star"></i> 欢迎使用 AI智能瞭望与智能问数系统</h2>
+    <p>后台管理中心 - 请通过左侧菜单选择功能模块</p>
+</div>
+
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md3">
+        <div class="stat-card">
+            <i class="layui-icon layui-icon-user" style="font-size: 32px;"></i>
+            <h3>--</h3>
+            <p>用户总数</p>
+        </div>
+    </div>
+    <div class="layui-col-md3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+            <i class="layui-icon layui-icon-dialogue" style="font-size: 32px;"></i>
+            <h3>--</h3>
+            <p>今日问数</p>
+        </div>
+    </div>
+    <div class="layui-col-md3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #fc4a1a, #f7b733);">
+            <i class="layui-icon layui-icon-link" style="font-size: 32px;"></i>
+            <h3>--</h3>
+            <p>瞭望源</p>
+        </div>
+    </div>
+    <div class="layui-col-md3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #8E2DE2, #4A00E0);">
+            <i class="layui-icon layui-icon-template-1" style="font-size: 32px;"></i>
+            <h3>--</h3>
+            <p>数据总量</p>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card" style="margin-top: 15px;">
+    <blockquote class="layui-elem-quote layui-text">
+        <i class="layui-icon layui-icon-tips" style="color: #1e3c72;"></i>
+        系统管理后台已就绪，更多功能模块正在开发中，敬请期待...
+    </blockquote>
+</div>
+{% end %}

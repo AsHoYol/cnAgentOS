@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link
+      rel="stylesheet"
+      href="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/css/layui.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ static_url('dist/fontawesome-free-5.15.4-web/fontawesome-free-5.15.4-web/css/all.min.css') }}"
+    />
+    <style>
+      .layui-layout-admin .layui-header {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .layui-layout-admin .layui-header .layui-logo {
+        background: rgba(0, 0, 0, 0.1);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .layui-layout-admin .layui-header .layui-logo i {
+        margin-right: 8px;
+      }
+
+      .layui-layout-admin .layui-header .layui-nav .layui-nav-item a {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .layui-layout-admin .layui-header .layui-nav .layui-nav-item a:hover {
+        color: #fff;
+      }
+
+      .layui-layout-admin .layui-header .layui-nav .layui-this:after {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .layui-layout-admin .layui-side {
+        top: 60px;
+      }
+
+      .layui-layout-admin .layui-side .layui-logo {
+        background: #2b333b;
+        border-bottom: 1px solid #3a424a;
+      }
+
+      .layui-body {
+        background: #f5f7fa;
+        padding: 15px;
+      }
+
+      .layui-tab-card {
+        background: #fff;
+        border-radius: 4px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      .admin-card {
+        background: #fff;
+        border-radius: 4px;
+        padding: 20px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        margin-bottom: 15px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .stat-card h3 {
+        font-size: 28px;
+        margin: 10px 0 5px;
+      }
+
+      .stat-card p {
+        font-size: 13px;
+        opacity: 0.8;
+      }
+
+      .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        padding: 25px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+      }
+
+      .welcome-banner h2 {
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
+
+      .welcome-banner p {
+        opacity: 0.9;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+      <!-- Header -->
+      <div class="layui-header">
+        <div class="layui-logo">
+          <i class="fas fa-chart-line"></i>
+          智能瞭望系统
+        </div>
+        <ul class="layui-nav layui-layout-right">
+          <li class="layui-nav-item">
+            <a href="javascript:;">
+              <i class="layui-icon layui-icon-username"></i>
+              欢迎，{{ username }}
+            </a>
+            <dl class="layui-nav-child">
+              <dd>
+                <a href="javascript:;" id="btnLogout"
+                  ><i class="layui-icon layui-icon-logout"></i> 退出登录</a
+                >
+              </dd>
+            </dl>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Side Menu -->
+      <div class="layui-side layui-bg-black">
+        <div class="layui-side-scroll">
+          <ul
+            class="layui-nav layui-nav-tree"
+            lay-filter="adminMenu"
+            lay-shrink="all"
+          >
+            <li class="layui-nav-item layui-this">
+              <a href="javascript:;" lay-url="/admin">
+                <i class="layui-icon layui-icon-home"></i>
+                <span>后台首页</span>
+              </a>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-user"></i>
+                <span>系统管理</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;" lay-url="/admin/user/list"
+                    ><i class="layui-icon layui-icon-group"></i> 用户管理</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-auz"></i> 角色管理</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-about"></i> 权限管理</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-dialogue"></i>
+                <span>模型引擎</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-set"></i> 模型配置</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-chart"></i> Token统计</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-api"></i> 接口服务</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-link"></i>
+                <span>瞭望管理</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-website"></i> 瞭望源管理</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-download-circle"></i>
+                    数据采集</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-template-1"></i>
+                <span>数据仓库</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-table"></i> 关系型数据</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-file"></i> 非关系型数据</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-circle-dot"></i> 向量库</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-component"></i>
+                <span>数字员工</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-chart-screen"></i>
+                    数据员工</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-sun"></i> 天气员工</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-news"></i> 新闻员工</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-chart-screen"></i>
+                <span>数智大屏</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-chart"></i> 报表大屏</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-play"></i> 数字孪生</a
+                  >
+                </dd>
+              </dl>
+            </li>
+            <li class="layui-nav-item">
+              <a href="javascript:;">
+                <i class="layui-icon layui-icon-set"></i>
+                <span>系统设置</span>
+              </a>
+              <dl class="layui-nav-child">
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-log"></i> 系统日志</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-set-fill"></i> 参数配置</a
+                  >
+                </dd>
+                <dd>
+                  <a href="javascript:;"
+                    ><i class="layui-icon layui-icon-export"></i> 备份恢复</a
+                  >
+                </dd>
+              </dl>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Body Content -->
+      <div class="layui-body">{% block body %}{% end %}</div>
+
+      <!-- Footer -->
+      <div class="layui-footer" style="text-align: center; background: #fff">
+        AI智能瞭望与智能问数系统 &copy; 2026
+      </div>
+    </div>
+
+    <script src="{{ static_url('dist/layui-v2.13.6/layui-v2.13.6/layui/layui.js') }}"></script>
+    <script>
+      layui.use(["element", "layer", "jquery"], function () {
+        var element = layui.element;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+
+        element.render();
+
+        $("#btnLogout").on("click", function () {
+          layer.confirm(
+            "确定要退出登录吗？",
+            { icon: 3, title: "提示" },
+            function (index) {
+              var form = $(
+                '<form method="post" action="/admin/auth/logout"></form>',
+              );
+              form.append("{% module xsrf_form_html() %}");
+              $("body").append(form);
+              form.submit();
+              layer.close(index);
+            },
+          );
+        });
+
+        document.querySelectorAll("[lay-url]").forEach(function (item) {
+          item.addEventListener("click", function (e) {
+            e.preventDefault();
+            var url = this.getAttribute("lay-url");
+            if (url) {
+              location.href = url;
+            }
+          });
+        });
+      });
+    </script>
+    {% block script %}{% end %}
+  </body>
+</html>
